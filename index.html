@@ -1,1 +1,82 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="K B Studio — Smart Camera to PDF, Exact KB Photo & Signature Resizer, Passport Photo Maker, Merge & Split PDF" />
+  <title>K B Studio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
+  <!-- PDF Libraries (Client-side processing) -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-badge" aria-hidden="true">KB</div>
+        <div>
+          <h1 class="brand-title">K B Studio</h1>
+          <p class="brand-sub">Smart Photo, Signature &amp; PDF Toolkit</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="थीम बदलें" aria-label="थीम बदलें">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
 
+    <!-- Search & Category Filter Section -->
+    <section id="homeView" class="home-view">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="खोजें: photo kb, passport, signature, camera pdf, merge..."
+          autocomplete="off"
+        />
+        <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="सर्च साफ़ करें">✕</button>
+      </div>
+
+      <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="टूल्स कैटेगरी">
+        <button class="cat-tab active" data-category="all" type="button">सभी (All)</button>
+        <button class="cat-tab" data-category="photo" type="button">📷 Photo &amp; KB</button>
+        <button class="cat-tab" data-category="signature" type="button">✍️ Signature</button>
+        <button class="cat-tab" data-category="pdf" type="button">📄 PDF Tools</button>
+        <button class="cat-tab" data-category="doc" type="button">🛠️ Doc Utilities</button>
+      </div>
+
+      <div class="section-head">
+        <h2 id="resultsTitle">लोकप्रिय टूल्स</h2>
+        <span id="resultsCount" class="count-pill"></span>
+      </div>
+
+      <div id="toolsGrid" class="tools-grid"></div>
+    </section>
+
+    <!-- Active Tool Workspace -->
+    <section id="toolWorkspace" class="tool-workspace hidden" aria-live="polite">
+      <div class="workspace-top">
+        <button id="backToHomeBtn" class="back-btn" type="button">← सभी टूल्स</button>
+        <div id="activeToolTitleWrap">
+          <h2 id="activeToolTitle">टूल का नाम</h2>
+          <p id="activeToolDesc" class="muted-text"></p>
+        </div>
+      </div>
+
+      <div id="toolBody" class="tool-card"></div>
+      <div id="statusBanner" class="status-banner hidden" role="status"></div>
+      <div id="outputArea" class="output-area hidden"></div>
+    </section>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
