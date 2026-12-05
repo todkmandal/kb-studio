@@ -2,55 +2,39 @@
 <html lang="hi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f766e" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="description" content="K B Studio — Smart Camera to PDF, Exact KB Photo & Signature Resizer, Passport Photo Maker, Merge & Split PDF" />
   <title>K B Studio</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
-  <!-- PDF Libraries (Client-side processing) -->
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="topbar">
       <div class="brand-wrap">
-        <div class="brand-badge" aria-hidden="true">KB</div>
+        <div class="brand-badge">KB</div>
         <div>
           <h1 class="brand-title">K B Studio</h1>
           <p class="brand-sub">Smart Photo, Signature &amp; PDF Toolkit</p>
         </div>
       </div>
-      <div class="header-actions">
-        <button id="themeToggleBtn" class="icon-btn" type="button" title="थीम बदलें" aria-label="थीम बदलें">
-          <span id="themeIcon">🌙</span>
-        </button>
-      </div>
+      <button id="themeToggleBtn" class="icon-btn" type="button" onclick="window.KBApp.toggleTheme()">🌙</button>
     </header>
 
-    <!-- Search & Category Filter Section -->
     <section id="homeView" class="home-view">
       <div class="search-box">
-        <span class="search-icon" aria-hidden="true">🔍</span>
-        <input
-          id="searchInput"
-          type="search"
-          placeholder="खोजें: photo kb, passport, signature, camera pdf, merge..."
-          autocomplete="off"
-        />
-        <button id="clearSearchBtn" class="clear-btn hidden" type="button" aria-label="सर्च साफ़ करें">✕</button>
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="खोजें: photo kb, passport, signature, camera pdf..." oninput="window.KBApp.onSearch(this.value)" />
+        <button id="clearSearchBtn" class="clear-btn hidden" type="button" onclick="window.KBApp.clearSearch()">✕</button>
       </div>
 
-      <div id="categoryTabs" class="category-tabs" role="tablist" aria-label="टूल्स कैटेगरी">
-        <button class="cat-tab active" data-category="all" type="button">सभी (All)</button>
-        <button class="cat-tab" data-category="photo" type="button">📷 Photo &amp; KB</button>
-        <button class="cat-tab" data-category="signature" type="button">✍️ Signature</button>
-        <button class="cat-tab" data-category="pdf" type="button">📄 PDF Tools</button>
-        <button class="cat-tab" data-category="doc" type="button">🛠️ Doc Utilities</button>
+      <div id="categoryTabs" class="category-tabs">
+        <button class="cat-tab active" data-category="all" type="button" onclick="window.KBApp.setCategory('all', this)">सभी (All)</button>
+        <button class="cat-tab" data-category="photo" type="button" onclick="window.KBApp.setCategory('photo', this)">📷 Photo &amp; KB</button>
+        <button class="cat-tab" data-category="signature" type="button" onclick="window.KBApp.setCategory('signature', this)">✍️ Signature</button>
+        <button class="cat-tab" data-category="pdf" type="button" onclick="window.KBApp.setCategory('pdf', this)">📄 PDF Tools</button>
+        <button class="cat-tab" data-category="doc" type="button" onclick="window.KBApp.setCategory('doc', this)">🛠️ Doc Utilities</button>
       </div>
 
       <div class="section-head">
@@ -61,22 +45,273 @@
       <div id="toolsGrid" class="tools-grid"></div>
     </section>
 
-    <!-- Active Tool Workspace -->
-    <section id="toolWorkspace" class="tool-workspace hidden" aria-live="polite">
+    <section id="toolWorkspace" class="tool-workspace hidden">
       <div class="workspace-top">
-        <button id="backToHomeBtn" class="back-btn" type="button">← सभी टूल्स</button>
-        <div id="activeToolTitleWrap">
-          <h2 id="activeToolTitle">टूल का नाम</h2>
+        <button class="back-btn" type="button" onclick="window.KBApp.goHome()">← सभी टूल्स</button>
+        <div>
+          <h2 id="activeToolTitle"></h2>
           <p id="activeToolDesc" class="muted-text"></p>
         </div>
       </div>
-
       <div id="toolBody" class="tool-card"></div>
-      <div id="statusBanner" class="status-banner hidden" role="status"></div>
+      <div id="statusBanner" class="status-banner hidden"></div>
       <div id="outputArea" class="output-area hidden"></div>
     </section>
   </div>
 
-  <script src="./app.js" defer></script>
+  <script>
+    (function () {
+      var TOOLS = [
+        { id: 'camera-to-pdf', cat: 'pdf', tag: 'PDF • Camera', emoji: '📸', name: 'डायरेक्ट कैमरा / फ़ोटो से PDF बनाएं', desc: 'कैमरा से पेज खींचकर या गैलरी से चुनकर PDF बनाएं।', kw: 'camera photo image jpg multi page scan pdf कैमरा स्कैन' },
+        { id: 'photo-kb-pixel', cat: 'photo', tag: 'Photo • KB/PX', emoji: '📐', name: 'फोटो का पिक्सेल, KB साइज़ और फॉर्मेट सेट करें', desc: 'पिक्सेल, लक्ष्य KB और JPG/PNG/WEBP तय करें।', kw: 'photo kb compress pixel resize width height format jpg png webp फोटो पिक्सेल साइज' },
+        { id: 'signature-tool', cat: 'signature', tag: 'Signature', emoji: '✍️', name: 'सिग्नेचर रीसाइज़ और KB सेट करें', desc: 'हस्ताक्षर का साइज़ और KB तय करें।', kw: 'signature sign kb resize सिग्नेचर हस्ताक्षर' },
+        { id: 'passport-maker', cat: 'photo', tag: 'Photo • Print', emoji: '🪪', name: 'पासपोर्ट साइज़ फोटो शीट बनाएं', desc: 'शीट पर बॉर्डर सहित पासपोर्ट फोटो बनाएं।', kw: 'passport sheet photo copy पासपोर्ट शीट' },
+        { id: 'name-date-photo', cat: 'doc', tag: 'Form Ready', emoji: '🏷️', name: 'फोटो पर नाम और तारीख लिखें', desc: 'फ़ोटो के नीचे नाम और तारीख जोड़ें।', kw: 'name date exam form stamp नाम तारीख' },
+        { id: 'crop-rotate', cat: 'doc', tag: 'Edit', emoji: '✂️', name: 'फोटो क्रॉप और रोटेट करें', desc: 'किनारे काटें और 90°/180° घुमाएं।', kw: 'crop rotate cut turn क्रॉप काटें घुमाएं' }
+      ];
+
+      var state = { cat: 'all', q: '', objUrl: null, fileObj: null, pages: [], pickedFile: null };
+
+      function score(t, q) {
+        q = (q || '').trim().toLowerCase();
+        if (!q) return 1;
+        var parts = q.split(/\s+/);
+        var hay = (t.name + ' ' + t.desc + ' ' + t.tag + ' ' + t.kw).toLowerCase();
+        var s = 0;
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i] && hay.indexOf(parts[i]) !== -1) s += 10;
+        }
+        return s;
+      }
+
+      function renderList() {
+        var grid = document.getElementById('toolsGrid');
+        var titleEl = document.getElementById('resultsTitle');
+        var countEl = document.getElementById('resultsCount');
+        var list = [];
+
+        for (var i = 0; i < TOOLS.length; i++) {
+          var t = TOOLS[i];
+          var catOk = state.cat === 'all' || t.cat === state.cat || state.q.trim().length > 0;
+          var sc = score(t, state.q);
+          if (catOk && sc > 0) list.push({ t: t, sc: sc });
+        }
+        list.sort(function (a, b) { return b.sc - a.sc; });
+
+        titleEl.textContent = state.q.trim() ? 'Best Match: "' + state.q.trim() + '"' : 'लोकप्रिय टूल्स';
+        countEl.textContent = list.length + ' टूल्स';
+
+        var html = '';
+        for (var j = 0; j < list.length; j++) {
+          var item = list[j].t;
+          html += '<button type="button" class="tool-tile" onclick="window.KBApp.openTool(\'' + item.id + '\')">' +
+            '<div class="tool-tile-top"><span class="tool-emoji">' + item.emoji + '</span><span class="tool-tag">' + item.tag + '</span></div>' +
+            '<h3 class="tool-name">' + item.name + '</h3>' +
+            '<p class="tool-desc">' + item.desc + '</p></button>';
+        }
+        grid.innerHTML = html || '<div class="tool-card">कोई टूल नहीं मिला।</div>';
+      }
+
+      function setStatus(msg, cls) {
+        var el = document.getElementById('statusBanner');
+        el.textContent = msg;
+        el.className = 'status-banner ' + (cls || '');
+        el.classList.remove('hidden');
+      }
+
+      function cleanupOut() {
+        if (state.objUrl) { URL.revokeObjectURL(state.objUrl); state.objUrl = null; }
+        state.fileObj = null;
+        var out = document.getElementById('outputArea');
+        out.innerHTML = '';
+        out.classList.add('hidden');
+      }
+
+      function showOutput(blob, name, isPdf) {
+        cleanupOut();
+        state.objUrl = URL.createObjectURL(blob);
+        try { state.fileObj = new File([blob], name, { type: blob.type }); } catch (e) {}
+        var kb = (blob.size / 1024).toFixed(1);
+        var canShare = !!(state.fileObj && navigator.share && navigator.canShare && navigator.canShare({ files: [state.fileObj] }));
+        var out = document.getElementById('outputArea');
+        out.innerHTML =
+          '<div><strong>तैयार:</strong> ' + name + ' (' + kb + ' KB)</div>' +
+          (isPdf ? '' : '<img src="' + state.objUrl + '" class="preview-box" alt="Preview" />') +
+          '<div class="action-row">' +
+          '<a href="' + state.objUrl + '" download="' + name + '" class="action-btn download-btn">⬇️ डाउनलोड करें</a>' +
+          (canShare ? '<button type="button" class="action-btn share-btn" onclick="window.KBApp.shareFile()">📤 शेयर करें</button>' : '') +
+          '</div>';
+        out.classList.remove('hidden');
+      }
+
+      function loadImg(file) {
+        return new Promise(function (res, rej) {
+          var u = URL.createObjectURL(file);
+          var im = new Image();
+          im.onload = function () { URL.revokeObjectURL(u); res(im); };
+          im.onerror = function () { URL.revokeObjectURL(u); rej(new Error('इमेज लोड नहीं हुई।')); };
+          im.src = u;
+        });
+      }
+
+      function toTargetKB(canvas, mime, targetKB) {
+        return new Promise(function (res) {
+          if (mime === 'image/png') return canvas.toBlob(res, 'image/png');
+          var bytes = targetKB * 1024, lo = 0.08, hi = 0.96, best = null;
+          function loop(n) {
+            var q = (lo + hi) / 2;
+            canvas.toBlob(function (b) {
+              if (!b) return res(best);
+              if (!best || Math.abs(b.size - bytes) < Math.abs(best.size - bytes)) best = b;
+              if (n >= 7) return res(best);
+              if (b.size > bytes) hi = q; else lo = q;
+              loop(n + 1);
+            }, mime, q);
+          }
+          loop(0);
+        });
+      }
+
+      window.KBApp = {
+        toggleTheme: function () {
+          document.body.classList.toggle('dark');
+          document.getElementById('themeToggleBtn').textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+        },
+        onSearch: function (val) {
+          state.q = val || '';
+          document.getElementById('clearSearchBtn').classList.toggle('hidden', !state.q.length);
+          renderList();
+        },
+        clearSearch: function () {
+          document.getElementById('searchInput').value = '';
+          state.q = '';
+          document.getElementById('clearSearchBtn').classList.add('hidden');
+          renderList();
+        },
+        setCategory: function (cat, btn) {
+          state.cat = cat;
+          var all = document.querySelectorAll('.cat-tab');
+          for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+          if (btn) btn.classList.add('active');
+          renderList();
+        },
+        goHome: function () {
+          cleanupOut();
+          document.getElementById('statusBanner').classList.add('hidden');
+          document.getElementById('toolWorkspace').classList.add('hidden');
+          document.getElementById('homeView').classList.remove('hidden');
+        },
+        shareFile: function () {
+          if (state.fileObj && navigator.share) {
+            navigator.share({ title: 'K B Studio', files: [state.fileObj] }).catch(function () {});
+          }
+        },
+        openTool: function (id) {
+          var t = TOOLS.find(function (x) { return x.id === id; });
+          if (!t) return;
+          cleanupOut();
+          document.getElementById('statusBanner').classList.add('hidden');
+          document.getElementById('homeView').classList.add('hidden');
+          document.getElementById('toolWorkspace').classList.remove('hidden');
+          document.getElementById('activeToolTitle').textContent = t.emoji + ' ' + t.name;
+          document.getElementById('activeToolDesc').textContent = t.desc;
+          state.pages = [];
+          state.pickedFile = null;
+
+          var body = document.getElementById('toolBody');
+          if (id === 'camera-to-pdf') {
+            body.innerHTML =
+              '<div class="picker-row">' +
+              '<button type="button" class="pick-btn" onclick="document.getElementById(\'pdfCam\').click()">📷 कैमरा से पेज खींचें</button>' +
+              '<button type="button" class="pick-btn" onclick="document.getElementById(\'pdfGal\').click()">🖼️ गैलरी से चुनें</button>' +
+              '</div>' +
+              '<input id="pdfCam" type="file" accept="image/*" capture="environment" class="hidden" onchange="window.KBApp.addPdfPages(this.files);this.value=\'\'" />' +
+              '<input id="pdfGal" type="file" accept="image/*" multiple class="hidden" onchange="window.KBApp.addPdfPages(this.files);this.value=\'\'" />' +
+              '<div id="pdfPageCount" class="file-list">0 पेज जुड़े हैं।</div>' +
+              '<button type="button" class="primary-btn" onclick="window.KBApp.buildPdf()">PDF बनाएं</button>';
+          } else {
+            body.innerHTML =
+              '<div class="picker-row">' +
+              '<button type="button" class="pick-btn" onclick="document.getElementById(\'tCam\').click()">📷 कैमरा से फ़ोटो लें</button>' +
+              '<button type="button" class="pick-btn" onclick="document.getElementById(\'tGal\').click()">🖼️ गैलरी से चुनें</button>' +
+              '</div>' +
+              '<input id="tCam" type="file" accept="image/*" capture="environment" class="hidden" onchange="window.KBApp.pickSingle(this.files[0]);this.value=\'\'" />' +
+              '<input id="tGal" type="file" accept="image/*" class="hidden" onchange="window.KBApp.pickSingle(this.files[0]);this.value=\'\'" />' +
+              '<div id="pickedName" class="file-list">कोई फ़ोटो नहीं चुनी गई।</div>' +
+              '<div class="field-grid">' +
+              '<div class="field"><label>चौड़ाई (px)</label><input id="inW" type="number" placeholder="Auto" /></div>' +
+              '<div class="field"><label>ऊंचाई (px)</label><input id="inH" type="number" placeholder="Auto" /></div>' +
+              '<div class="field"><label>लक्ष्य KB</label><input id="inKB" type="number" placeholder="उदा. 50" /></div>' +
+              '<div class="field"><label>फ़ॉर्मेट</label><select id="inFmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WEBP</option></select></div>' +
+              '</div>' +
+              '<button type="button" class="primary-btn" onclick="window.KBApp.runPhoto(\'' + id + '\')">तैयार करें</button>';
+          }
+        },
+        addPdfPages: function (files) {
+          if (!files) return;
+          for (var i = 0; i < files.length; i++) state.pages.push(files[i]);
+          document.getElementById('pdfPageCount').textContent = state.pages.length + ' पेज जुड़े हैं।';
+          setStatus(state.pages.length + ' पेज तैयार हैं।', 'success');
+        },
+        buildPdf: async function () {
+          if (!state.pages.length) return setStatus('पहले कम से कम 1 पेज खींचें या चुनें।', 'error');
+          if (!window.PDFLib) return setStatus('PDF लाइब्रेरी लोड नहीं हुई, इंटरनेट जांचें।', 'error');
+          setStatus('PDF बन रही है...');
+          try {
+            var doc = await window.PDFLib.PDFDocument.create();
+            for (var i = 0; i < state.pages.length; i++) {
+              var img = await loadImg(state.pages[i]);
+              var c = document.createElement('canvas');
+              c.width = img.naturalWidth; c.height = img.naturalHeight;
+              c.getContext('2d').drawImage(img, 0, 0);
+              var b = await new Promise(function (r) { c.toBlob(r, 'image/jpeg', 0.86); });
+              var emb = await doc.embedJpg(new Uint8Array(await b.arrayBuffer()));
+              var pg = doc.addPage([emb.width, emb.height]);
+              pg.drawImage(emb, { x: 0, y: 0, width: emb.width, height: emb.height });
+            }
+            var out = new Blob([await doc.save()], { type: 'application/pdf' });
+            setStatus('PDF तैयार है!', 'success');
+            showOutput(out, 'KB_Studio_Document.pdf', true);
+          } catch (e) {
+            setStatus(e.message || 'त्रुटि आई।', 'error');
+          }
+        },
+        pickSingle: function (f) {
+          if (!f) return;
+          state.pickedFile = f;
+          document.getElementById('pickedName').textContent = 'चुनी गई फ़ोटो: ' + f.name;
+          setStatus('फ़ोटो तैयार है, अब "तैयार करें" दबाएं।', 'success');
+        },
+        runPhoto: async function (id) {
+          if (!state.pickedFile) return setStatus('पहले कैमरा या गैलरी से फ़ोटो चुनें।', 'error');
+          setStatus('प्रोसेस हो रहा है...');
+          try {
+            var img = await loadImg(state.pickedFile);
+            var w = parseInt(document.getElementById('inW').value, 10);
+            var h = parseInt(document.getElementById('inH').value, 10);
+            if (!w && !h) { w = img.naturalWidth; h = img.naturalHeight; }
+            else if (w && !h) { h = Math.round((img.naturalHeight / img.naturalWidth) * w); }
+            else if (!w && h) { w = Math.round((img.naturalWidth / img.naturalHeight) * h); }
+
+            var c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+
+            var fmt = document.getElementById('inFmt').value;
+            var kb = parseFloat(document.getElementById('inKB').value);
+            var blob = (!isNaN(kb) && kb > 0) ? await toTargetKB(c, fmt, kb) : await new Promise(function (r) { c.toBlob(r, fmt, 0.88); });
+            var ext = fmt === 'image/png' ? 'png' : fmt === 'image/webp' ? 'webp' : 'jpg';
+            setStatus('तैयार (' + w + 'x' + h + ' px)।', 'success');
+            showOutput(blob, 'KB_Studio_' + id + '.' + ext, false);
+          } catch (e) {
+            setStatus(e.message || 'त्रुटि आई।', 'error');
+          }
+        }
+      };
+
+      renderList();
+    })();
+  </script>
 </body>
-</html> 
+</html>
+
