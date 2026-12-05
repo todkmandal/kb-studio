@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.github.todkmandal.twa1",
-        "sha256_cert_fingerprints": ["3C:05:6C:A1:35:95:5C:9F:3A:88:21:60:F3:27:31:2C:19:67:81:C6:02:18:EA:3E:9B:6F:D1:7F:FD:79:C7:AE"]
+        "sha256_cert_fingerprints": ["57:74:6E:C0:76:56:F8:63:8C:25:85:90:5E:5C:4D:52:04:E8:59:4A:0E:8F:0C:56:1A:4D:59:97:F6:A6:4C:A8"]
       }
     }]
